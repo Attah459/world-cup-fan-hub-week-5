@@ -17,4 +17,5 @@ public class Team {
     private int rank;
     private String flagUrl;
 
+
 }

@@ -81,4 +81,16 @@ public class TeamService {
     }
 
 
+
+    public Team getTeamById(Long id) {
+        if (id == null) {
+            return null;
+        }
+        for (Team team : teams) {
+            if (team.getId().equals(id)) {
+                return team;
+            }
+        }
+        return null;
+    }
 }

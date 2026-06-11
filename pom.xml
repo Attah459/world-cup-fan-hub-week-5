@@ -9,9 +9,9 @@
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>com.cpan228</groupId>
-	<artifactId>world-cup-fan-hub-week-1</artifactId>
+	<artifactId>world-cup-fan-hub-week-2</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name>World Cup Fan Hub - Week 1</name>
+	<name>World Cup Fan Hub - Week 2</name>
 	<description/>
 	<url/>
 	<licenses>

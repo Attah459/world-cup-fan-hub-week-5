@@ -1,7 +1,7 @@
-# Lab 1 - Thymeleaf Demo
+# Lab 2 - Thymeleaf - Post Mapping & Validation Demo
 ## Course Information
 **Course:** CPAN 228  
-**Topic:** Implementing Controllers & Thymeleaf Templates
+**Topic:** Implementing Controllers, Post Mappings & Form Validation with Thymeleaf
 
 ## Getting Started
 This is a starter template for your lab assignments. Follow the GitHub setup below before beginning your work.
@@ -14,13 +14,13 @@ This is a starter template for your lab assignments. Follow the GitHub setup bel
 
 2. **Clone Your Fork**
    ```bash
-   git clone https://github.com/YOUR-USERNAME/world-cup-fan-hub-week-1.git
-   cd world-cup-fan-hub-week-1
+   git clone https://github.com/YOUR-USERNAME/world-cup-fan-hub-week-2.git
+   cd world-cup-fan-hub-week-2
    ```
 
 3. **Add Upstream Remote**
    ```bash
-   git remote add upstream https://github.com/Web-App-Development-S-2026/world-cup-fan-hub-week-1.git
+   git remote add upstream https://github.com/Web-App-Development-S-2026/world-cup-fan-hub-week-2.git
    ```
 
 4. **Pull Latest Changes**
@@ -32,32 +32,35 @@ This is a starter template for your lab assignments. Follow the GitHub setup bel
    ```bash
    git checkout -b feature/lab-yourname
    ```
-   *(Replace yourname with your actual name, e.g., feature/lab1-john-doe)*
+   *(Replace yourname with your actual name, e.g., feature/lab2-john-doe)*
 
-## Lab 1 Assignment
+## Lab 2 Assignment
+### Watch Event Form Submission
 
-### About Controller Implementation
-Implement a new `AboutController` with the following requirements:
+In this lab, you will implement a creation form and submission system for **Watch Events** (where fans gather to watch the World Cup games). The starter codebase already has the `WatchEvent` model class defined and seeded with 3 default opening games in the schedule.
 
-#### Endpoint Requirements
-- **Path:** `localhost:8080/about`
-- **HTTP Method:** GET
-- **Return:** HTML template displaying content about the **2026 World Cup** and the participating countries.
+### Requirements
 
-#### Template Requirements
-- **Heading:** Display an `<h1>` tag using `th:text` to pass a dynamic title like "Welcome to the 2026 World Cup Hub!" from your controller.
-- **Description:** Add a description of the 2026 World Cup and what makes it special (e.g., hosted by 3 countries: USA, Canada, Mexico).
-- **Thymeleaf Usage:** Use at least one Thymeleaf expression (like `th:text` or `th:utext`) to display dynamic data passed from the controller.
-- **Styling:** Be creative! Use any HTML elements you like. Make it visually appealing using the existing `styles.css`.
-- **Static Assets (CSS & Images):** If you want to add your own CSS files or images, make sure to place them in the `src/main/resources/static/` folder. Spring Boot automatically serves files from this location. You can reference them in your templates using Thymeleaf's URL syntax, e.g., `<link rel="stylesheet" th:href="@{/your-style.css}">` or `<img th:src="@{/your-image.png}">`.
-- Include at least 2-3 sentences of meaningful content.
+#### 1. Controller & Service Implementation
+Create a new `WatchEventController` and a supporting class/service to manage watch events:
+- **Service/List:** Maintain an in-memory list of `WatchEvent` objects.
+- **GET `/create-event`:** Render a registration form to create a new watch event. 
+  - Add a new `WatchEvent` object to the model to bind with the form.
+  - Pass the list of scheduled matches (from `MatchService`) to the model so users can choose which match the event is for.
+- **POST `/create-event`:** Process the submitted form data.
+  - Fetch the selected `Match` object using its ID (from the selected match in the form), set it on the `WatchEvent`, add the `WatchEvent` to your list, and redirect to the event listing page.
+- **GET `/events`:** Render a list of all registered watch events in a table or structured view.
 
-#### Example  (Not required to use this content)
-```html
-<h1 th:text="${pageTitle}">World Cup 2026</h1>
-<p>The 2026 FIFA World Cup will be the 23rd FIFA World Cup, hosted by 3 nations: USA, Canada, and Mexico...</p>
-<!-- Add more creative content here if you want :)-->
-```
+#### 2. Templates & Display
+- **Create Event Template (`create-event.html`):**
+  - Design a form matching the app's dark green aesthetics using Bootstrap.
+  - Use `th:object` and `th:field` to bind to the model.
+  - Include a dropdown select for matches populated dynamically from the model.
+- **Events List Template (`events.html`):**
+  - Render all registered watch events in a table or as clean cards.
+  - Show the event title, venue, date & time, capacity, and the associated match (Home Team vs Away Team).
+- **Navigation Update:**
+  - Update `navbar.html` to include links to `Events` (`/events`) and `Create Event` (`/create-event`).
 
 ### Development Workflow
 1. Create your feature branch with your name
@@ -66,7 +69,7 @@ Implement a new `AboutController` with the following requirements:
 4. Commit your changes:
    ```bash
    git add .
-   git commit -m "Lab 1: Implement About Controller"
+   git commit -m "Lab 2: Implement WatchEventController and Templates"
    ```
 5. Push to your fork:
    ```bash
