@@ -22,34 +22,42 @@
                     <!-- Home Team Dropdown -->
                     <div class="mb-3">
                         <label for="homeTeam" class="form-label fw-bold">Home Team</label>
-                        <select th:field="*{homeTeam.id}" id="homeTeam" name="homeTeam" class="form-select" required>
+                        <select
+                                th:field="*{homeTeam.id}"
+                                id="homeTeam"
+                                name="homeTeam"
+                                class="form-select"
+                                th:classappend="${#fields.hasErrors('homeTeam.id') ? 'is-invalid' : ''}"
+                                required>
                             <option value="">-- Select Home Team --</option>
                             <!-- Hardcoded examples for template display -->
                             <option th:each="team : ${teams}" th:text="${team.name} + ' (' + ${team.confederation} + ')' " th:value="${team.id}">USA (CONCACAF)</option>
-<!--                            <option value="2">Canada (CONCACAF)</option>-->
-<!--                            <option value="3">Mexico (CONCACAF)</option>-->
                         </select>
-                        <div class="invalid-feedback">
+                        <div class="invalid-feedback"
+                              th:if="${#fields.hasErrors('homeTeam.id')}" th:errors="*{homeTeam.id}">
                             Home team is required.
                         </div>
                     </div>
                     <!-- Away Team Dropdown -->
                     <div class="mb-3">
                         <label for="awayTeam" class="form-label fw-bold">Away Team</label>
-                        <select th:field="*{awayTeam.id}" id="awayTeam" name="awayTeam" class="form-select" required>
+                        <select th:field="*{awayTeam.id}" id="awayTeam" name="awayTeam" class="form-select"  th:classappend="${#fields.hasErrors('awayTeam.id') ? 'is-invalid' : ' '}"
+                                required>
                             <option value="">-- Select Away Team --</option>
                             <!-- Hardcoded examples for template display -->
                             <option th:each="team : ${teams}" th:text="${team.name} + ' (' + ${team.confederation} + ')' " th:value="${team.id}">USA (CONCACAF)</option>
                         </select>
-                        <div class="invalid-feedback">
+                        <div class="invalid-feedback"   th:if="${#fields.hasErrors('awayTeam.id')}" th:errors="*{awayTeam.id}">
                             Away team is required.
                         </div>
                     </div>
                     <!-- Match Time Picker -->
                     <div class="mb-4">
                         <label for="matchTime" class="form-label fw-bold">Match Date & Time</label>
-                        <input type="datetime-local" id="matchTime" name="matchTime" class="form-control" th:field="*{matchTime}" required>
-                        <div class="invalid-feedback">
+                        <input type="datetime-local" id="matchTime" name="matchTime" class="form-control" 
+                               th:field="*{matchTime}" 
+                               th:classappend="${#fields.hasErrors('matchTime') ? 'is-invalid' : ''}" required>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('matchTime')}" th:errors="*{matchTime}">
                             Match time must be in the present or future.
                         </div>
                     </div>
