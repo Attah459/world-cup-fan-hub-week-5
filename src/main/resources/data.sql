@@ -59,3 +59,9 @@ INSERT INTO TEAM (id, name, group_name, confederation, team_rank, flag_url) VALU
 
 -- OFC
 INSERT INTO TEAM (id, name, group_name, confederation, team_rank, flag_url) VALUES (48, 'New Zealand', 'M', 'OFC', 48, 'https://flagcdn.com/w320/nz.png');
+
+-- Seed matches for events
+INSERT INTO MATCHES (home_team_id, away_team_id, match_time, status, home_score, away_score) VALUES (1, 2, '2026-06-15 18:00:00', 'SCHEDULED', 0, 0);
+INSERT INTO MATCHES (home_team_id, away_team_id, match_time, status, home_score, away_score) VALUES (3, 4, '2026-06-16 20:00:00', 'SCHEDULED', 0, 0);
+INSERT INTO MATCHES (home_team_id, away_team_id, match_time, status, home_score, away_score) VALUES (7, 8, '2026-06-17 19:00:00', 'SCHEDULED', 0, 0);
+

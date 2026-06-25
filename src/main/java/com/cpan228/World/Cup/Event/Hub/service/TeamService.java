@@ -2,6 +2,7 @@ package com.cpan228.World.Cup.Event.Hub.service;
 
 import com.cpan228.World.Cup.Event.Hub.model.Team;
 import com.cpan228.World.Cup.Event.Hub.repository.TeamRepositoryJDC;
+import com.cpan228.World.Cup.Event.Hub.repository.TeamRepositoryJpa;
 import lombok.Getter;
 import org.springframework.stereotype.Service;
 
@@ -14,15 +15,15 @@ public class TeamService {
 
     private List<Team> teams;
 
-    private TeamRepositoryJDC repo;
+    private TeamRepositoryJpa repo;
 
-    public TeamService(TeamRepositoryJDC repo){
+    public TeamService(TeamRepositoryJpa repo){
         this.repo = repo;
     }
 
 
     public Team getTeamById(Long id){
-        return repo.findById(id);
+        return repo.findById(id).orElse(null);
     }
 
     public List<Team> getTeams(){

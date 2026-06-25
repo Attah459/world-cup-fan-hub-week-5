@@ -1,32 +1,76 @@
-# World Cup Fan & Event Hub
+# Lab 3 - Spring Boot Data JPA & Relationships
 
-Welcome to the World Cup Fan & Event Hub repository. This week, we focused on transitioning to a database architecture and setting up comprehensive server-side form validations.
+## Course Information
+**Course:** CPAN 228  
+**Topic:** Spring Data JPA, Entity Mapping, Relationships, and Query Methods
 
-> [!NOTE]
-> **There is no lab assignment for this week.** All work has been incorporated directly into this project.
+## Getting Started
+Follow the standard workflow below to begin your lab assignment:
 
----
-
-## What Was Achieved
-
-### 1. Database Integration
-- **H2 In-Memory Database Setup**: Integrated a lightweight, in-memory H2 database to persist and manage teams.
-- **Schema & Seeding**:
-  - Defined the database structure in [schema.sql](src/main/resources/schema.sql).
-  - Seeded initial team data in `data.sql`.
-- **JDBC Repositories**: Replaced in-memory data structures in `TeamService` with database queries using Spring `JdbcTemplate` inside the `TeamRepositoryJDC` repository.
-
-### 2. Validation Implementation
-- **Model Constraints**: Applied validation annotations to the `Match` model fields (e.g., ensuring `matchTime` uses `@FutureOrPresent` and that teams are not null).
-- **Controller Validations**:
-  - Implemented `@Valid` form parsing in `MatchController` to validate the incoming match submissions.
-  - Added custom server-side validation rules, such as preventing a team from playing against itself (Home Team and Away Team cannot be identical).
-- **Thymeleaf Integration**:
-  - Linked input errors dynamically using `th:errors` and `th:classappend` to show the exact server-side validation messages with Bootstrap styling.
+### GitHub Setup
+1. **Fork the Repository** on GitHub to your account.
+2. **Clone Your Fork** locally:
+   ```bash
+   git clone https://github.com/YOUR-USERNAME/world-cup-fan-hub.git
+   cd world-cup-fan-hub
+   ```
+3. **Create a Feature Branch** for Lab 3:
+   ```bash
+   git checkout -b feature/lab3-yourname
+   ```
+   *(e.g., `feature/lab3-john-doe`)*
 
 ---
 
-## Resources & Guides
+## Reference Examples in Codebase
+As part of the lecture demo, the `Team` and `Match` models have been fully refactored into JPA entities with database persistence:
+- **JPA Entities & Relationships:** Check [Team.java](file:///src/main/java/com/cpan228/World/Cup/Event/Hub/model/Team.java) and [Match.java](file:///src/main/java/com/cpan228/World/Cup/Event/Hub/model/Match.java) (which includes a `@ManyToOne` relationship to both home and away teams).
+- **Comparison of JDBC vs JPA:** Compare [TeamRepositoryJDBC.java](file:///src/main/java/com/cpan228/World/Cup/Event/Hub/repository/TeamRepositoryJDBC.java) (manual `JdbcTemplate` implementation) against [TeamRepositoryJPA.java](file:///src/main/java/com/cpan228/World/Cup/Event/Hub/repository/TeamRepositoryJPA.java) (Spring Data JPA).
+- **Custom JPA Queries:** Look at [TeamRepositoryJPA.java](file:///src/main/java/com/cpan228/World/Cup/Event/Hub/repository/TeamRepositoryJPA.java) for examples of derived query methods (e.g., `findByConfederation`, `findByRankLessThan`) and custom `@Query` JPQL queries.
 
-- **Validation Cheat Sheet**: For detail on Java Bean constraints, Controller handlers, and Thymeleaf integration, see [VALIDATION_CHEAT_SHEET.md](VALIDATION_CHEAT_SHEET.md).
-- **Thymeleaf Cheat Sheet**: General syntax and rendering cheat sheet is available in `THYMELEAF_CHEATSHEET.md`.
+---
+
+## Lab 3 Assignment
+
+In this lab, you will convert the in-memory **WatchEvent** system from Lab 2 into a persistent JPA database system.
+
+### Part 1 — Annotate the WatchEvent Entity
+Open [WatchEvent.java](file:///src/main/java/com/cpan228/World/Cup/Event/Hub/model/WatchEvent.java). Turn it into a proper JPA Entity so Hibernate can map it to H2 database tables automatically.
+
+**Requirements:**
+1. Annotate the class with `@Entity` and `@Table(name = "WATCH_EVENTS")`.
+2. Annotate the `id` field with `@Id` and `@GeneratedValue(strategy = GenerationType.IDENTITY)` to support auto-increment.
+3. Map the relationship with `Match` using `@ManyToOne` and `@JoinColumn(name = "match_id")`.
+4. **Validation Rules:** Add Spring Validation annotations to enforce:
+  - `title`: Cannot be blank or empty (`@NotBlank`).
+  - `venue`: Cannot be blank or empty (`@NotBlank`).
+  - `dateTime`: Must be in the present or future (`@FutureOrPresent`) and not null (`@NotNull`).
+  - `capacity`: Must be a minimum of `1` (`@Min(1)`) and not null (`@NotNull`).
+
+### Part 2 — Create WatchEventRepository
+Create a new interface named `WatchEventRepository` inside the package `com.cpan228.World.Cup.Event.Hub.repository`.
+
+**Requirements:**
+1. Make it extend `CrudRepository<WatchEvent, Long>` or `JpaRepository<WatchEvent, Long>`.
+2. Annotate it with `@Repository`.
+
+### Part 3 — Refactor Service and Controller
+Update the back-end logic to interact with the database instead of the in-memory array list:
+
+1. **WatchEventService**:
+  - Refactor `WatchEventService` to inject `WatchEventRepository`.
+  - Update `getWatchEvents()` to return all records using the repository's `findAll()`.
+  - Update `addWatchEvent(WatchEvent)` to save using the repository's `save(event)`.
+2. **WatchEventController**:
+  - Enable validation by adding `@Valid` and `BindingResult` parameters to the POST mapping method (`/create-event`).
+  - If validation errors exist, reject the submission and re-render the `create-event` form.
+3. **Form Views (Thymeleaf)**:
+  - Update `create-event.html` to output field errors (using `th:errors` and checking `#fields.hasErrors`) for validation feedback.
+
+---
+
+## Testing Your Work
+Before submitting:
+1. Verify the application builds and starts: `mvn spring-boot:run`.
+2. Go to `/create-event` and try submitting invalid details (e.g. empty title, negative capacity). Verify that validation errors are displayed.
+3. Submit valid details, check that you are redirected to `/events`, and confirm that the event details (including the associated Match) are printed in the table.
