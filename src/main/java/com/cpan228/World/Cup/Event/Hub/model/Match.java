@@ -24,7 +24,6 @@ public class Match {
 
 
     @NotNull(message = "Home team cannot be null")
-
     @ManyToOne
     @JoinColumn(name="home_team_id")
     private Team homeTeam;
@@ -32,7 +31,6 @@ public class Match {
 
 
     @NotNull(message = "away team cannot be null")
-
     @ManyToOne
     @JoinColumn(name="away_team_id")
     private Team awayTeam;
