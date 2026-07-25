@@ -29,6 +29,14 @@
             border-radius: 20px;
             display: inline-block;
         }
+        .sort-link {
+            text-decoration: none;
+            font-weight: 600;
+            color: #495057;
+        }
+        .sort-link:hover {
+            color: #0d6efd;
+        }
     </style>
 </head>
 <body>
@@ -36,7 +44,7 @@
 <div th:replace="fragment/navbar :: navbar"></div>
 
 <!-- Main Content -->
-<div class="container">
+<div class="container my-4">
     <div class="row mb-4 align-items-center">
         <div class="col">
             <h1 class="display-5 fw-bold text-dark">Watch Events</h1>
@@ -44,6 +52,52 @@
         </div>
         <div class="col-auto">
             <a th:href="@{/create-event}" class="btn btn-success fw-bold px-4">+ Create Event</a>
+        </div>
+    </div>
+
+    <!-- filter form block -->
+    <form th:action="@{/events}" method="get" class="row g-3 mb-4">
+        <div class="col-md-4">
+            <input type="text" name="search" th:value="${search}" class="form-control" placeholder="Search events...">
+        </div>
+        <div class="col-md-3">
+            <select name="filterType" class="form-select">
+                <option value="all" th:selected="${filterType == 'all'}">All</option>
+                <option value="title" th:selected="${filterType == 'title'}">By Title</option>
+                <option value="capacity" th:selected="${filterType == 'capacity'}">By Capacity</option>
+                <option value="largest" th:selected="${filterType == 'largest'}">Largest</option>
+                <option value="venueCapacity" th:selected="${filterType == 'venueCapacity'}">Venue &amp; Min Capacity</option>
+            </select>
+        </div>
+        <input type="hidden" name="size" th:value="${pageSize}">
+        <div class="col-md-4">
+            <button type="submit" class="btn btn-primary">Search</button>
+            <a th:href="@{/events}" class="btn btn-secondary">Reset</a>
+        </div>
+    </form>
+
+    <!-- clickable column headers for sorting without table tags -->
+    <div class="d-flex gap-3 mb-4 p-2 bg-light rounded shadow-sm" th:unless="${#lists.isEmpty(events)}">
+        <span class="text-muted fw-bold me-2 align-self-center">Sort by:</span>
+        <div>
+            <a class="sort-link" th:href="@{/events(page=${currentPage}, size=${pageSize}, search=${search}, filterType=${filterType}, sort='title', direction=${sort == 'title' && direction == 'ASC' ? 'DESC' : 'ASC'})}">
+                Title <span th:if="${sort == 'title'}" th:text="${direction == 'ASC' ? '↑' : '↓'}"></span>
+            </a>
+        </div>
+        <div>
+            <a class="sort-link" th:href="@{/events(page=${currentPage}, size=${pageSize}, search=${search}, filterType=${filterType}, sort='venue', direction=${sort == 'venue' && direction == 'ASC' ? 'DESC' : 'ASC'})}">
+                Venue <span th:if="${sort == 'venue'}" th:text="${direction == 'ASC' ? '↑' : '↓'}"></span>
+            </a>
+        </div>
+        <div>
+            <a class="sort-link" th:href="@{/events(page=${currentPage}, size=${pageSize}, search=${search}, filterType=${filterType}, sort='capacity', direction=${sort == 'capacity' && direction == 'ASC' ? 'DESC' : 'ASC'})}">
+                Capacity <span th:if="${sort == 'capacity'}" th:text="${direction == 'ASC' ? '↑' : '↓'}"></span>
+            </a>
+        </div>
+        <div>
+            <a class="sort-link" th:href="@{/events(page=${currentPage}, size=${pageSize}, search=${search}, filterType=${filterType}, sort='eventTime', direction=${sort == 'eventTime' && direction == 'ASC' ? 'DESC' : 'ASC'})}">
+                Event Time <span th:if="${sort == 'eventTime'}" th:text="${direction == 'ASC' ? '↑' : '↓'}"></span>
+            </a>
         </div>
     </div>
 
@@ -76,7 +130,7 @@
                     </div>
 
                     <!-- Associated Match Info -->
-                    <div class="col-md-7 border-start-md ps-md-4">
+                    <div class="col-md-7 border-start ps-md-4">
                         <div class="mb-2">
                             <span class="match-badge fw-bold">World Cup Match</span>
                         </div>
@@ -102,8 +156,28 @@
             </div>
         </div>
     </div>
-</div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/js/bootstrap.bundle.min.js"></script>
-</body>
-</html>
+    <!-- footer pagination navigation -->
+    <div class="d-flex justify-content-between align-items-center mt-4" th:if="${totalPages > 0}">
+        <div>
+            <p class="mb-0 text-muted">
+                Page <span th:text="${currentPage + 1}">1</span> of <span th:text="${totalPages}">1</span> 
+                (<span th:text="${totalElements}">0</span> total events)
+            </p>
+        </div>
+        <nav>
+            <ul class="pagination mb-0">
+                <li class="page-item" th:classappend="${!hasPrevious} ? 'disabled'">
+                    <a class="page-link" th:href="@{/events(page=0, size=${pageSize}, search=${search}, filterType=${filterType}, sort=${sort}, direction=${direction})}">First</a>
+                </li>
+                <li class="page-item" th:classappend="${!hasPrevious} ? 'disabled'">
+                    <a class="page-link" th:href="@{/events(page=${currentPage - 1}, size=${pageSize}, search=${search}, filterType=${filterType}, sort=${sort}, direction=${direction})}">Previous</a>
+                </li>
+                <li class="page-item" th:each="i : ${#numbers.sequence(0, totalPages - 1)}" th:classappend="${i == currentPage} ? 'active'">
+                    <a class="page-link" th:href="@{/events(page=${i}, size=${pageSize}, search=${search}, filterType=${filterType}, sort=${sort}, direction=${direction})}" th:text="${i + 1}">1</a>
+                </li>
+                <li class="page-item" th:classappend="${!hasNext} ? 'disabled'">
+                    <a class="page-link" th:href="@{/events(page=${currentPage + 1}, size=${pageSize}, search=${search}, filterType=${filterType}, sort=${sort}, direction=${direction})}">Next</a>
+                </li>
+                <li class="page-item" th:classappend="${!hasNext} ? 'disabled'">
+                    <a class="page-link" th:href="@{/events(page=${totalPages - 1}, size=${pageSize}, search=${search}, filterType=${filterType}, sort=${sort}, direction=${direction})}">Last</a>
